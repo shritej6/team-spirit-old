@@ -1,4 +1,4 @@
-# team-spirit-virtax
+# Team Spirit
 
 Team Spirit's entry for the Virtax Holiday Hackathon (21 December 2026 to 2 January 2027). The project is not chosen yet: this repository holds the test bench only.
 
