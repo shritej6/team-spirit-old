@@ -1,0 +1,25 @@
+# Local Virtax server: Ubuntu 26.04 on Apple silicon (M3 or newer) with nested KVM.
+# Create:  limactl start --name=virtax-dev infra/lima/virtax-dev.yaml
+minimumLimaVersion: 2.0.0
+base:
+  - template:_images/ubuntu-26.04
+vmType: vz
+nestedVirtualization: true
+cpus: 8
+memory: 10GiB
+disk: 100GiB
+# No folder of the Mac is shared with the VM.
+mounts: []
+containerd:
+  system: false
+  user: false
+networks:
+  - vzNAT: true
+provision:
+  - mode: system
+    script: |
+      #!/bin/bash
+      set -eux -o pipefail
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get update
+      apt-get install -y dkms jq "linux-headers-$(uname -r)"

@@ -1,0 +1,29 @@
+name: fork smoke test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fork:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Host facts
+        run: uname -r; ls -l /dev/kvm; free -h; df -h /; nproc
+      - name: Install Virtax on this runner
+        run: scripts/install-single-node.sh
+      - name: Fork a running machine
+        run: |
+          VIRTAX_API="$(cat ~/virtax-one/address)"
+          VIRTAX_API_KEY="$(cat ~/virtax-one/.virtax-state/api-key)"
+          echo "::add-mask::$VIRTAX_API_KEY"
+          export VIRTAX_API VIRTAX_API_KEY
+          vx node list
+          scripts/smoke-fork.sh
+      - name: Logs when it fails
+        if: failure()
+        run: sudo journalctl -u 'virtax*' --no-pager -n 150
