@@ -5,6 +5,7 @@ set -euo pipefail
 VERSION="${VIRTAX_VERSION:-0.1.29}"
 POOL_SIZE="${POOL_SIZE:-24GiB}"
 DIR="${CLUSTER_DIR:-$HOME/virtax-one}"
+SUMS="$(cd "$(dirname "$0")/.." && pwd)/infra/virtax.sha256"
 BASE=https://storage.googleapis.com/virtax-releases
 
 check_host() {
@@ -25,15 +26,17 @@ allow_ssh_to_self() {
 }
 
 # Docker leaves the FORWARD policy at DROP, which would cut the machines off.
+# Only traffic through the outside card is let by, so Docker's own networks stay apart.
 let_docker_forward() {
   sudo iptables -L DOCKER-USER >/dev/null 2>&1 || return 0
-  sudo iptables -I DOCKER-USER -s 10.64.0.0/10 -j ACCEPT
-  sudo iptables -I DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+  sudo iptables -I DOCKER-USER -s 10.64.0.0/10 -o "$CARD" -j ACCEPT
+  sudo iptables -I DOCKER-USER -d 10.64.0.0/10 -i "$CARD" -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
 }
 
 download() { # program name in the release, target file
   curl -fsSL --retry 3 -o "$2" "$BASE/releases/$VERSION/$1"
-  local want; want=$(curl -fsSL --retry 3 "$BASE/releases/$VERSION/SHA256SUMS" | awk -v f="$1" '$2==f||$2=="*"f{print $1;exit}')
+  local want; want=$(awk -v f="$VERSION/$1" '$2==f{print $1}' "$SUMS")
+  [ -n "$want" ] || { echo "no pinned checksum for $VERSION/$1 in $SUMS" >&2; exit 1; }
   echo "$want  $2" | sha256sum -c -
 }
 
