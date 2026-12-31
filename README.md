@@ -1,6 +1,6 @@
-# virtax-interlock
+# team-spirit-virtax
 
-Team Spirit's entry for the Virtax Holiday Hackathon (21 December 2026 to 2 January 2027). Work in progress: today this repository holds the test bench only.
+Team Spirit's entry for the Virtax Holiday Hackathon (21 December 2026 to 2 January 2027). The project is not chosen yet: this repository holds the test bench only.
 
 ## What works
 - `scripts/install-single-node.sh` installs a pinned one-server Virtax 0.1.29 cluster on a Linux host with KVM.

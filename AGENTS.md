@@ -4,7 +4,7 @@ Claude Code and Codex work on this repository at the same time. Both follow this
 
 ## Goal
 Entry for the Virtax Holiday Hackathon. Final hand-in target: 2 January 2027, 15:30 CST (rules deadline 16:59 CST).
-The project brief is private until the team decides. Read it at `../virtax-hackathon/research/` (start with 00, 14 and 16) and do not copy it here.
+**The project is not decided. Do not build any idea until Shritej and Venkata choose one.** Private research is at `../virtax-hackathon/research/` (its recommendation is only a suggestion); do not copy it here.
 
 ## Before any work
 1. `git fetch`, then read `docs/STATUS.md`.
